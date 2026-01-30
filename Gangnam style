@@ -1,0 +1,55 @@
+-- Dance Tool Script
+-- Animation ID: 121924019901219
+-- R15 | PC & Mobile | Toggle Dance
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- ===== Create Tool =====
+local tool = Instance.new("Tool")
+tool.Name = "Gangnam style"
+tool.RequiresHandle = false
+tool.CanBeDropped = false
+tool.Parent = player:WaitForChild("Backpack")
+
+local humanoid
+local danceTrack
+
+-- ===== Load character =====
+local function loadCharacter(char)
+	humanoid = char:WaitForChild("Humanoid")
+
+	local anim = Instance.new("Animation")
+	anim.AnimationId = "rbxassetid://129764254213842"
+
+	danceTrack = humanoid:LoadAnimation(anim)
+	danceTrack.Looped = true
+	danceTrack.Priority = Enum.AnimationPriority.Action
+end
+
+if player.Character then
+	loadCharacter(player.Character)
+end
+
+player.CharacterAdded:Connect(function(char)
+	task.wait(0.5)
+	loadCharacter(char)
+end)
+
+-- ===== Tool activate (toggle dance) =====
+tool.Activated:Connect(function()
+	if not danceTrack then return end
+
+	if danceTrack.IsPlaying then
+		danceTrack:Stop()
+	else
+		danceTrack:Play()
+	end
+end)
+
+-- ===== Stop dance when unequip =====
+tool.Unequipped:Connect(function()
+	if danceTrack and danceTrack.IsPlaying then
+		danceTrack:Stop()
+	end
+end)
